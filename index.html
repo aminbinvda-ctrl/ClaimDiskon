@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KWCHILL CLAIM</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:#020617;
+  color:white;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.card{
+  width:100%;
+  max-width:430px;
+  background:#0f172a;
+  border:1px solid #1e293b;
+  padding:25px;
+  border-radius:25px;
+  box-shadow:0 0 30px rgba(0,0,0,0.4);
+}
+
+.logo{
+  text-align:center;
+  font-size:28px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+.desc{
+  text-align:center;
+  color:#94a3b8;
+  margin-bottom:25px;
+}
+
+input{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:14px;
+  background:#020617;
+  border:1px solid #334155;
+  color:white;
+  margin-bottom:15px;
+  font-size:15px;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:14px;
+  background:#38bdf8;
+  color:white;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.result{
+  margin-top:20px;
+  background:#020617;
+  border:1px solid #1e293b;
+  padding:20px;
+  border-radius:18px;
+  display:none;
+}
+
+.admin-btn{
+  margin-top:15px;
+}
+
+.calc-btn{
+  position:fixed;
+  left:15px;
+  bottom:15px;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:#38bdf8;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:25px;
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(56,189,248,0.5);
+}
+
+.calc{
+  position:fixed;
+  left:15px;
+  bottom:90px;
+  width:260px;
+  background:#0f172a;
+  border:1px solid #1e293b;
+  padding:20px;
+  border-radius:20px;
+  display:none;
+}
+
+.loading-box{
+  margin-top:20px;
+  display:none;
+  text-align:center;
+}
+
+.loader{
+  width:50px;
+  height:50px;
+  border:5px solid #1e293b;
+  border-top:5px solid #38bdf8;
+  border-radius:50%;
+  margin:auto;
+  animation:putar 1s linear infinite;
+}
+
+@keyframes putar{
+
+  100%{
+    transform:rotate(360deg);
+  }
+
+}
+
+.loading-text{
+  margin-top:15px;
+  color:#94a3b8;
+}
+
+.admin-list{
+  margin-top:20px;
+  display:none;
+}
+
+.admin{
+  background:#020617;
+  border:1px solid #1e293b;
+  padding:15px;
+  border-radius:15px;
+  margin-bottom:10px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.admin:hover{
+  transform:scale(1.02);
+}
+
+.rekom{
+  color:#38bdf8;
+  font-size:13px;
+}
+
+.success{
+  color:#4ade80;
+}
+
+.expired{
+  color:#f87171;
+}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<div class="logo">
+🎮 KWCHILL STORE
+</div>
+
+<div class="desc">
+Claim voucher diskon spesial 🔥
+</div>
+
+<input
+  type="text"
+  id="voucherInput"
+  placeholder="Masukkan kode voucher"
+>
+
+<button onclick="cekVoucher()">
+CLAIM VOUCHER 🎁
+</button>
+
+<div class="result" id="result">
+
+<div id="hasil"></div>
+
+<button
+  class="admin-btn"
+  onclick="hubungiAdmin()"
+>
+HUBUNGI ADMIN 📞
+</button>
+
+<div
+  class="loading-box"
+  id="loadingBox"
+>
+
+<div class="loader"></div>
+
+<div
+  class="loading-text"
+  id="loadingText"
+>
+Sedang mencari admin yang online...
+</div>
+
+</div>
+
+<div
+  class="admin-list"
+  id="adminList"
+>
+
+<div
+  class="admin"
+  onclick="pilihAdmin('Via')"
+>
+👑 VIA
+<br>
+<span class="rekom">
+Recommended Fast Response ⚡
+</span>
+</div>
+
+<div
+  class="admin"
+  onclick="pilihAdmin('Eva')"
+>
+👤 EVA
+</div>
+
+<div
+  class="admin"
+  onclick="pilihAdmin('Juna')"
+>
+👤 JUNA
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div
+  class="calc-btn"
+  onclick="toggleCalc()"
+>
+🧮
+</div>
+
+<div
+  class="calc"
+  id="calc"
+>
+
+<input
+  type="number"
+  id="harga"
+  placeholder="Harga akun"
+>
+
+<input
+  type="number"
+  id="diskon"
+  placeholder="Diskon %"
+>
+
+<button onclick="hitung()">
+HITUNG 🔥
+</button>
+
+<div
+  id="hasilCalc"
+  style="margin-top:15px;"
+></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs
+}
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+
+  apiKey: "AIzaSyB14ux124K4XFBiddnXNwiyVF9nVVVXIIA",
+  authDomain: "kwchill-voucher.firebaseapp.com",
+  projectId: "kwchill-voucher",
+  storageBucket: "kwchill-voucher.firebasestorage.app",
+  messagingSenderId: "608152202019",
+  appId: "1:608152202019:web:6baa3670fa3c438fa5ba96"
+
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+async function cekVoucher(){
+
+  let kodeInput =
+    document.getElementById("voucherInput")
+    .value;
+
+  const querySnapshot =
+    await getDocs(collection(db,"vouchers"));
+
+  let ditemukan = false;
+
+  querySnapshot.forEach((doc)=>{
+
+    const data = doc.data();
+
+    if(data.kode == kodeInput){
+
+      ditemukan = true;
+
+      if(Date.now() > data.expired){
+
+        document.getElementById("result")
+          .style.display = "block";
+
+        document.getElementById("hasil")
+          .innerHTML = `
+            <div class="expired">
+            ❌ Voucher sudah kadaluarsa
+            </div>
+          `;
+
+        return;
+
+      }
+
+      document.getElementById("result")
+        .style.display = "block";
+
+      document.getElementById("hasil")
+        .innerHTML = `
+
+        <div class="success">
+
+        🎟 Voucher ditemukan
+
+        <br><br>
+
+        🔥 Diskon:
+        <b>${data.diskon}%</b>
+
+        <br><br>
+
+        ⏰ Berlaku sampai:
+        <br>
+        ${new Date(data.expired)
+        .toLocaleString("id-ID")}
+
+        </div>
+
+      `;
+
+      document.getElementById("diskon")
+        .value = data.diskon;
+
+    }
+
+  });
+
+  if(!ditemukan){
+
+    document.getElementById("result")
+      .style.display = "block";
+
+    document.getElementById("hasil")
+      .innerHTML = `
+        <div class="expired">
+        ❌ Voucher tidak ditemukan
+        </div>
+      `;
+
+  }
+
+}
+
+window.cekVoucher = cekVoucher;
+
+function toggleCalc(){
+
+  let calc =
+    document.getElementById("calc");
+
+  if(calc.style.display == "block"){
+
+    calc.style.display = "none";
+
+  }else{
+
+    calc.style.display = "block";
+
+  }
+
+}
+
+window.toggleCalc = toggleCalc;
+
+function hitung(){
+
+  let harga =
+    document.getElementById("harga").value;
+
+  let diskon =
+    document.getElementById("diskon").value;
+
+  let total =
+    harga - (harga * diskon / 100);
+
+  document.getElementById("hasilCalc")
+    .innerHTML = `
+      💸 Total setelah diskon:
+      <br><br>
+      <b>Rp ${total}</b>
+    `;
+
+}
+
+window.hitung = hitung;
+
+function hubungiAdmin(){
+
+  document.getElementById("loadingBox")
+    .style.display = "block";
+
+  document.getElementById("adminList")
+    .style.display = "none";
+
+  document.getElementById("loadingText")
+    .innerHTML =
+    "Sedang mencari admin yang online...";
+
+  setTimeout(()=>{
+
+    document.getElementById("loadingText")
+      .innerHTML =
+      "✅ Telah mendapatkan admin online";
+
+    setTimeout(()=>{
+
+      document.getElementById("adminList")
+        .style.display = "block";
+
+    },1000);
+
+  },2500);
+
+}
+
+window.hubungiAdmin = hubungiAdmin;
+
+function pilihAdmin(nama){
+
+  if(nama == "Via"){
+
+    window.location.href =
+      "https://wa.me/6285753864235";
+
+  }else{
+
+    alert(
+      nama +
+      " sedang sibuk 😭\n\nSilahkan pilih admin Via ⚡"
+    );
+
+  }
+
+}
+
+window.pilihAdmin = pilihAdmin;
+
+</script>
+
+</body>
+</html>
